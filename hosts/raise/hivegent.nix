@@ -108,8 +108,14 @@ in
         };
       };
 
-      # Lets web_fetch open any public page the user or a search named.
-      security = withWeb { web_urls.allow_hosts = [ "*" ]; };
+      # Lets web_fetch open any public page the user or a search named, but no
+      # vhost of this host, which trust its egress address on the allowlist.
+      security = withWeb {
+        web_urls = {
+          allow_hosts = [ "*" ];
+          deny_hosts = [ config.custom.rootDomain ];
+        };
+      };
 
       # Advertised in web_fetch's User-Agent for traffic questions.
       network.contact_email = config.custom.admin.mail;

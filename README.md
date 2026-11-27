@@ -99,6 +99,7 @@ sudo systemctl restart hivegent
 ```
 
 The backend may reach no address but loopback and pythia's (`allowedAddresses`), so a new address of pythia needs updating there.
+Its two loopback Smokescreen proxies reach neither: the one of the web tools only the hosts `security.web_urls` allows, none while web search is off, and the one of third-party libraries only the Hugging Face hub, where the embedding and conversion models come from.
 
 Runtime secrets are systemd credentials named after their component, and the unit imports every `hivegent.*` credential from the system credential store.
 Hivegent maps `hivegent.<NAME>` to the setting of the variable `HIVEGENT_<NAME>`, so any setting can be a credential, while llmhop names its credentials after their `${cred:…}` references.
