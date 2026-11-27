@@ -86,7 +86,11 @@ in
         sub_prefix = "RAISE Single Sign-On";
       };
 
-      events.email = config.custom.admin.mail;
+      events = {
+        email = config.custom.admin.mail;
+        # Rauthy would otherwise poll the GitHub API for new releases.
+        disable_app_version_check = true;
+      };
 
       suspicious_requests.log = false;
     };
