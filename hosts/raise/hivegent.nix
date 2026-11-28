@@ -25,9 +25,15 @@ let
   inherit (pythia.services.llmhop.vllm) models detectors;
   chatModel = "qwen3.8-27b";
   auxModel = "qwen3.6-35b-a3b";
+  ocrModel = "lightonocr-3-4b";
+  # The task of the embedding queries and the reranker.
+  retrievalTask = "Given a question, retrieve passages that answer it";
+  # Cut from the native 2560 (MRL), within the 2000 of an HNSW index on `vector`.
+  embeddingDimension = 1024;
   # The model's own limit, since it rejects a request over it.
   maxImages = model: models.${model}.settings.limit-mm-per-prompt.image.count;
   withTransparency = lib.mkIf (detectors ? watermark);
+  workerProcesses = 8;
   # 32 random bytes in hex.
   secret = "od -An -N32 -tx1 /dev/urandom | tr -d ' \\n'";
 
@@ -58,7 +64,7 @@ in
       compute = {
         # Each worker converts one document at a time and holds its own models
         # (about 4-6 GB on CPU), so 8 stay well within memory.
-        worker_processes = 8;
+        worker_processes = workerProcesses;
         # Total budget split across the workers (3 each), since Tesseract's
         # OpenMP scales sublinearly and parallel documents beat wider OCR.
         # The rest stays with embeddings, Postgres, and the other services.
@@ -79,6 +85,15 @@ in
         # The corpus is German-only; each extra OCR language widens
         # Tesseract's beam search (~25% slower with deu+eng).
         ocr.languages = [ "deu" ];
+        # Scanned PDFs and images go to pythia's GPU, page by page, in place
+        # of Tesseract.
+        ocr.model = {
+          endpoint = "pythia";
+          model = ocrModel;
+          preset = "lightonocr3_4b";
+          # The pages the model serves at once, split across the workers.
+          concurrency = models.${ocrModel}.settings.max-num-seqs / workerProcesses;
+        };
       };
 
       llm = {
@@ -106,6 +121,29 @@ in
             chat = false;
           };
         };
+      };
+
+      # A change of model or dimension re-embeds every chunk at boot.
+      embedding = {
+        provider = "openai";
+        endpoint = "pythia";
+        model = "qwen3-embedding-4b";
+        dimension = embeddingDimension;
+        # Qwen3-Embedding instructs queries, while documents take no prefix.
+        query_prefix = "Instruct: ${retrievalTask}\nQuery:";
+        request = {
+          dimensions = embeddingDimension;
+          # vLLM truncates over-long chunks rather than refusing them.
+          extra_body.truncate_prompt_tokens = -1;
+        };
+      };
+
+      # Rescores the hybrid candidates of every search on pythia.
+      rerank = {
+        provider = "http";
+        endpoint = "pythia";
+        model = "qwen3-reranker-4b";
+        instruction = retrievalTask;
       };
 
       # Lets web_fetch open any public page the user or a search named, but no
