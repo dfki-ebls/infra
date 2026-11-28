@@ -98,8 +98,9 @@ sudo sh -c 'umask 077; systemd-ask-password -n "pythia key:" > /etc/credstore/hi
 sudo systemctl restart hivegent
 ```
 
-The backend may reach no address but loopback and pythia's (`allowedAddresses`), so a new address of pythia needs updating there.
-Its two loopback Smokescreen proxies reach neither: the one of the web tools only the hosts `security.web_urls` allows, none while web search is off, and the one of third-party libraries only the Hugging Face hub, where the embedding and conversion models come from.
+The backend may reach no address but loopback and pythia's (`allowedAddresses`), so a new address of pythia needs updating in `hosts/raise/hivegent.nix`.
+Its Smokescreen proxy of the web tools reaches only the hosts `security.web_urls` allows, none while web search is off.
+The backend reads its models offline, which `hivegent-fetch` downloads before the first start and after every change to its configuration, or on `sudo systemctl restart hivegent-fetch`, without the backend's credentials, data, or database.
 
 Runtime secrets are systemd credentials named after their component, and the unit imports every `hivegent.*` credential from the system credential store.
 Hivegent maps `hivegent.<NAME>` to the setting of the variable `HIVEGENT_<NAME>`, so any setting can be a credential, while llmhop names its credentials after their `${cred:…}` references.
