@@ -1,9 +1,17 @@
 # Target hardware: three NVIDIA RTX PRO 6000 Blackwell, 96 GB GDDR7 each.
-# Qwen3.8 owns the two Workstation Editions, while the embedding, OCR,
-# auxiliary and decision models share the Max-Q through their own
-# `gpu-memory-utilization`.
-{ lib, config, ... }:
+# Qwen3.8 owns the two Workstation Editions, while the embedding, reranking,
+# OCR and auxiliary models share the Max-Q through their own
+# `gpu-memory-utilization`, which sum to 0.95.
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
+  # The Max-Q at PCI 21:00.0, which the embedding, reranking, OCR, auxiliary
+  # and decision models share.
+  maxQ.CUDA_VISIBLE_DEVICES = "1";
   imgSize = 2048;
   # Enough detail for captions at a fraction of the tokens.
   auxImgSize = 1536;
@@ -119,8 +127,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://github.com/QwenLM/Qwen3-Embedding
       "qwen3-embedding-4b" = {
         model = "Qwen/Qwen3-Embedding-4B";
-        # The Max-Q at PCI 21:00.0.
-        environment.CUDA_VISIBLE_DEVICES = "1";
+        environment = maxQ;
         settings = {
           runner = "pooling";
           convert = "embed";
@@ -135,6 +142,34 @@ lib.mkIf config.custom.enableNvidia {
         };
       };
 
+      # Scores the documents of a query on `/v1/rerank`, as a classifier over
+      # the logits of "no" and "yes", with the instruction a request may set.
+      # https://github.com/QwenLM/Qwen3-Embedding
+      # https://docs.vllm.ai/en/latest/models/pooling_models/scoring/
+      "qwen3-reranker-4b" = {
+        model = "Qwen/Qwen3-Reranker-4B";
+        environment = maxQ;
+        settings = {
+          runner = "pooling";
+          hf-overrides = {
+            architectures = [ "Qwen3ForSequenceClassification" ];
+            classifier_from_token = [
+              "no"
+              "yes"
+            ];
+            is_original_qwen3_reranker = true;
+          };
+          chat-template = pkgs.fetchurl {
+            url = "https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/examples/pooling/score/template/qwen3_reranker.jinja";
+            hash = "sha256-4e6Y5pqrey2jZu3xxQ787zfjS0oMUPuBYzYhPmjZBHo=";
+          };
+          quantization = "fp8_per_block";
+          # Weights and the activations of a batch of query and chunk pairs.
+          gpu-memory-utilization = 0.1;
+          max-model-len = "8K";
+        };
+      };
+
       # Server-side defaults let any client send a bare chat completion of
       # one page image, optionally with the text `grounding` for layout
       # boxes. Docling's `lightonocr3_4b` preset needs its `model` param set
@@ -142,7 +177,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://github.com/lightonai/LightOnOCR
       "lightonocr-3-4b" = {
         model = "lightonai/LightOnOCR-3-4B";
-        environment.CUDA_VISIBLE_DEVICES = "1";
+        environment = maxQ;
         settings = {
           quantization = "fp8_per_block";
           # Reads the page in full precision. The tiny gate projections of the
@@ -154,11 +189,11 @@ lib.mkIf config.custom.enableNvidia {
             "*.in_proj_ba"
           ];
           # KV cache for the pages in flight below.
-          gpu-memory-utilization = 0.25;
+          gpu-memory-utilization = 0.3;
           max-model-len = "18K"; # upstream recommends 18000
           # Pages whose KV cache fits at once, while further ones of LightOn's
           # client, which keeps 64 in flight, queue rather than preempt.
-          max-num-seqs = 16;
+          max-num-seqs = 20;
           # Every page is new, so caching would only cost memory.
           enable-prefix-caching = false;
           mm-processor-cache-gb = 0;
@@ -182,16 +217,16 @@ lib.mkIf config.custom.enableNvidia {
       # https://huggingface.co/Qwen/Qwen3.6-35B-A3B
       "qwen3.6-35b-a3b" = {
         model = "nvidia/Qwen3.6-35B-A3B-NVFP4";
-        environment.CUDA_VISIBLE_DEVICES = "1";
+        environment = maxQ;
         settings = {
-          gpu-memory-utilization = 0.35;
+          gpu-memory-utilization = 0.45;
           attention-backend = "flashinfer";
           kv-cache-dtype = "fp8";
           # Only a quarter of the layers keep a KV cache, so long documents
           # cost little, while the FP32 linear-attention state of every
           # sequence bounds how many run at once.
           max-model-len = "64K";
-          max-num-seqs = 128;
+          max-num-seqs = 192;
           max-num-batched-tokens = 16384;
           long-prefill-token-threshold = 4096;
           long-prefill-token-threshold-adaptive = true;
@@ -236,8 +271,11 @@ lib.mkIf config.custom.enableNvidia {
       # prompt in both directions, it turns off chunked prefill and prefix caching.
       # https://docs.vllm.ai/en/latest/models/structured_decisions_models/#decision-30
       "d3" = {
+        # Off in favor of the reranker, whose share, with the gains of the
+        # auxiliary and OCR models, it needs back.
+        enable = false;
         model = "vllm-sr/d3-NVFP4";
-        environment.CUDA_VISIBLE_DEVICES = "1";
+        environment = maxQ;
         settings = {
           # Weights take 17.2 GB, the rest holds the activations of one prompt
           # at `max-model-len`, which is prefilled in a single step.

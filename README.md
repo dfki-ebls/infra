@@ -257,7 +257,7 @@ sudo -u postgres sh -c 'zstdcat /var/backup/postgresql/hivegent.sql.zstd | psql 
 
 pythia serves Hivegent's models on raise, which authenticates with the key of the llmhop client `hivegent`, see [Hivegent](#hivegent).
 
-ASUS Pro WS WRX90E-SAGE SE with an AMD Threadripper PRO 9975WX, 256 GB ECC RAM, two RTX PRO 6000 Blackwell Workstation Edition cards for Qwen3.8 and an RTX PRO 6000 Blackwell Max-Q for the embedding, OCR, auxiliary and decision models.
+ASUS Pro WS WRX90E-SAGE SE with an AMD Threadripper PRO 9975WX, 256 GB ECC RAM, two RTX PRO 6000 Blackwell Workstation Edition cards for Qwen3.8 and an RTX PRO 6000 Blackwell Max-Q for the embedding, reranking, OCR and auxiliary models.
 
 ### Disks
 
@@ -342,8 +342,9 @@ Caddy serves llmhop's models over TLS at `https://pythia.dfki.uni-trier.de` (`ho
 For debugging, admins forward llmhop's listener `wheel` with `ssh -L 8080:/run/llmhop/wheel.sock pythia`, then call `http://localhost:8080` without a key as the client `admin`, also from BearChat's dev server with `BEARCHAT_PROXY=http://localhost:8080 npm run dev`.
 The models are `qwen3.8-27b` for chat, `qwen3-embedding-4b` for embeddings of up to 16K tokens, whose queries take the prefix `Instruct: <task>\nQuery:` while documents take none, and `lightonocr-3-4b` for OCR, which turns one page image per chat completion into Markdown, with layout boxes if the text is `grounding`.
 `qwen3.6-35b-a3b` serves many concurrent short tasks such as image captions, summaries and follow-up questions, without thinking unless a request sets `chat_template_kwargs.enable_thinking`.
-`d3` answers typed questions (`choice`, `noul`, `score`) about a state with text, images or videos on `/v1/systemone`, returning a probability for every option, see [vLLM's docs](https://docs.vllm.ai/en/latest/models/structured_decisions_models/).
-Both Qwen models answer on that endpoint too, reading each option's label from their first token.
+`qwen3-reranker-4b` scores documents for a query on `/v1/rerank`, following the `instruction` of a request.
+The decision model `d3` is declared but off, since the reranker holds its share of the Max-Q, so re-enabling it means taking that share back.
+Both Qwen models also answer typed questions (`choice`, `noul`, `score`) on `/v1/systemone` with a probability for every option, reading each option's label from their first token, see [vLLM's docs](https://docs.vllm.ai/en/latest/models/structured_decisions_models/).
 Docling's `lightonocr3_4b` preset reaches it through its API engine with the `model` param set to `lightonocr-3-4b`.
 Every credential named `llmhop.api-key.<client>` in `/etc/credstore` is a client, holding the SHA-256 hash of its key, which llmhop reads at startup and on `systemctl reload llmhop`, without a restart.
 `llmhop key` manages them, reloading llmhop and printing new keys, which expire with `--expires 30d`:
@@ -367,4 +368,4 @@ Chats stay in the browser, so the server keeps no history.
 
 ### Watermarking
 
-Only `qwen3.8-27b` is watermarked, see [watermarking](#watermarking), since the embedding model produces no text, the OCR model only transcribes documents, `qwen3.6-35b-a3b` only assists other services, and `d3` only scores options.
+Only `qwen3.8-27b` is watermarked, see [watermarking](#watermarking), since the embedding model produces no text, the OCR model only transcribes documents, `qwen3.6-35b-a3b` only assists other services, and the reranker only scores documents.
