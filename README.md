@@ -369,3 +369,10 @@ Chats stay in the browser, so the server keeps no history.
 ### Watermarking
 
 Only `qwen3.8-27b` is watermarked, see [watermarking](#watermarking), since the embedding model produces no text, the OCR model only transcribes documents, `qwen3.6-35b-a3b` only assists other services, and the reranker only scores documents.
+
+### MPS
+
+`custom.mps` (`options/mps.nix`) runs NVIDIA's Multi-Process Service v3, so the models sharing the Max-Q run their kernels side by side in one server instead of taking turns.
+It is declared but off in `hosts/pythia/vllm.nix` until tried on the host.
+The Max-Q then runs in exclusive-process mode, so only the MPS server uses it, while Qwen3.8 stays outside MPS.
+A fatal GPU fault of one model stops every model on the Max-Q, which systemd restarts, and a model killed by a signal may leave the server in an undefined state, which `systemctl restart nvidia-mps` resets together with the models.

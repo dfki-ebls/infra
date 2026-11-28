@@ -300,4 +300,21 @@ lib.mkIf config.custom.enableNvidia {
       };
     };
   };
+
+  # The models of the Max-Q run their kernels side by side through MPS rather
+  # than taking turns, see README.
+  custom.mps = {
+    enable = false;
+    devices = [ maxQ.CUDA_VISIBLE_DEVICES ];
+    settings.servers.maxq = {
+      inherit (config.services.llmhop.vllm) uid;
+      allowed_devices = maxQ.CUDA_VISIBLE_DEVICES;
+    };
+    units = lib.mapAttrs' (_: model: lib.nameValuePair model.unit "maxq") (
+      lib.filterAttrs (
+        _: model:
+        model.enable && model.environment.CUDA_VISIBLE_DEVICES or null == maxQ.CUDA_VISIBLE_DEVICES
+      ) config.services.llmhop.vllm.models
+    );
+  };
 }
