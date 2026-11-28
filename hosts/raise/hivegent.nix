@@ -28,7 +28,7 @@ let
   ocrModel = "lightonocr-3-4b";
   # The task of the embedding queries and the reranker.
   retrievalTask = "Given a question, retrieve passages that answer it";
-  # Cut from the native 2560 (MRL), within the 2000 of an HNSW index on `vector`.
+  # Cut from the native 2560 (MRL), which keeps the half-precision index small.
   embeddingDimension = 1024;
   # The model's own limit, since it rejects a request over it.
   maxImages = model: models.${model}.settings.limit-mm-per-prompt.image.count;
@@ -51,6 +51,10 @@ in
     # pythia is the only endpoint beyond loopback.
     allowedAddresses = [ pythiaAddress ];
 
+    # Docling's layout and table models run on the dedicated RTX PRO 4500,
+    # unless the driver is off, as in the VM.
+    cuda = config.custom.enableNvidia;
+
     settings = {
       auth = {
         inherit issuer;
@@ -60,23 +64,20 @@ in
         ];
       };
 
-      # 32-core, 128 GB host shared with the LLM servers, Postgres, and Rauthy.
+      # 32-core, 128 GB host shared with Postgres, Rauthy, and RAGold.
       compute = {
         # Each worker converts one document at a time and holds its own models
-        # (about 4-6 GB on CPU), so 8 stay well within memory.
+        # on the GPU, so 8 share its 32 GB.
         worker_processes = workerProcesses;
-        # Total budget split across the workers (3 each), since Tesseract's
-        # OpenMP scales sublinearly and parallel documents beat wider OCR.
-        # The rest stays with embeddings, Postgres, and the other services.
+        # Total budget split across the workers (3 each) for parsing and
+        # rendering pages, while the rest stays with Postgres and the other
+        # services.
         num_threads = 24;
       };
 
-      jobs = {
-        # Enough files in flight that a single collection import fills the
-        # worker pool, while the rest queue on it.
-        max_concurrency = 4;
-        collection_concurrency = 8;
-      };
+      # Twice the workers, so the pool stays busy while documents wait on
+      # pythia's models for their pages and images.
+      jobs.max_concurrency = 2 * workerProcesses;
 
       # Short-lived pdfium paging processes, light next to the pool.
       isolation.max_workers = 4;
@@ -91,14 +92,18 @@ in
           endpoint = "pythia";
           model = ocrModel;
           preset = "lightonocr3_4b";
-          # The pages the model serves at once, split across the workers.
-          concurrency = models.${ocrModel}.settings.max-num-seqs / workerProcesses;
+          # The pages the model serves at once, for each document, since vLLM
+          # queues the rest rather than preempting.
+          concurrency = models.${ocrModel}.settings.max-num-seqs;
         };
       };
 
       llm = {
         default = chatModel;
         aux = auxModel;
+        # The images of a document described at once, which the auxiliary
+        # model batches rather than any rate limit refusing them.
+        caption_concurrency = 16;
         providers.pythia = {
           base_url = "${pythiaUrl}/v1";
           inference_provider = "vllm";
@@ -131,6 +136,8 @@ in
         dimension = embeddingDimension;
         # Qwen3-Embedding instructs queries, while documents take no prefix.
         query_prefix = "Instruct: ${retrievalTask}\nQuery:";
+        # Requests in flight per document or page of a re-embedding, queued by vLLM.
+        concurrency = 16;
         request = {
           dimensions = embeddingDimension;
           # vLLM truncates over-long chunks rather than refusing them.
@@ -144,6 +151,8 @@ in
         endpoint = "pythia";
         model = "qwen3-reranker-4b";
         instruction = retrievalTask;
+        # vLLM truncates a chunk over `max-model-len` rather than failing the search.
+        request.truncate_prompt_tokens = -1;
       };
 
       # Lets web_fetch open any public page the user or a search named, but no
