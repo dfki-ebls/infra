@@ -55,6 +55,10 @@ in
     # unless the driver is off, as in the VM.
     cuda = config.custom.enableNvidia;
 
+    # The token left in the credential store by the host's former vLLM, so the
+    # hub serves the downloads of `hivegent-fetch` at authenticated rate limits.
+    hfTokenCredential = "huggingface.token";
+
     settings = {
       auth = {
         inherit issuer;
