@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
   services.llmhop.gateway = {
     enable = true;
@@ -12,6 +12,9 @@
       clientCredentials = true;
     };
   };
+
+  # Caddy and the model workers communicate with llmhop over Unix sockets.
+  systemd.services.llmhop.serviceConfig.RestrictAddressFamilies = lib.mkForce [ "AF_UNIX" ];
 
   # Streams flush on their own, and a client disconnecting cancels generation.
   services.caddy.virtualHosts.root.extraConfig = ''
