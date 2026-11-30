@@ -87,7 +87,7 @@ sudo hivegent-manage reset factory
 
 `reset workspace` drops only the files and documents, `reset database` only users, groups, and conversations, while `reset user <id>` and `reset group <id>` wipe what one of them owns.
 
-It uses `qwen3.8-27b` for chat and `qwen3.6-35b-a3b` for auxiliary tasks such as captions and titles, both from [pythia](#clients) (`llm` in `hosts/raise/hivegent.nix`).
+It uses `qwen3.8-27b` for chat and `qwen3.6-35b-a3b` for auxiliary tasks such as captions and titles, both from [pythia](#clients) (`hosts/raise/hivegent/models.nix`).
 Create its llmhop key on pythia, then store it on raise, where it also authenticates with pythia's watermark detector:
 
 ```bash
@@ -99,7 +99,7 @@ sudo systemctl restart hivegent
 ```
 
 Hivegent sends chat, auxiliary tasks, OCR, embeddings, reranking, and watermark detection to pythia.
-The backend can reach loopback and pythia's pinned IP address, which is set in `hosts/raise/hivegent.nix`.
+The backend can reach loopback and pythia's pinned IP address, which is set in `hosts/raise/hivegent/network.nix`.
 Web search and web fetch are disabled while SearXNG is off.
 PostgreSQL, Rauthy, and the optional user-initiated RAGold transfer are hosted on raise.
 Rauthy sends account email through the University of Trier's mail relay.
@@ -148,7 +148,7 @@ The browser SPA client (`hivegent-spa`) is provisioned automatically on first DB
 To let an external service call the API non-interactively, create a confidential client by hand in the Rauthy admin UI so its secret stays out of the Nix store.
 In **Clients → Add Client** set:
 
-- **Client ID**: `hivegent-integration`, since Hivegent accepts tokens only for the client ids listed in its `auth.audience` (`hosts/raise/hivegent.nix`), so another id needs adding there first.
+- **Client ID**: `hivegent-integration`, since Hivegent accepts tokens only for the client ids listed in its `auth.audience` (`hosts/raise/hivegent/auth.nix`), so another id needs adding there first.
 - **Confidential**: yes, since the client credentials grant requires a secret; copy the generated secret, as it is shown only once.
 - **Enabled flows**: `client_credentials` only, with no redirect URIs.
 - **Token algorithm**: EdDSA for both the access and ID token.
