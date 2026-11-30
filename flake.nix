@@ -66,7 +66,7 @@
       };
     };
     ragold = {
-      url = "github:dfki-ebls/ragold/v1";
+      url = "github:dfki-ebls/ragold";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
