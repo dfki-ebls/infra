@@ -54,7 +54,7 @@ let
       import /etc/caddy/vpn.d/*.caddy
     }
     handle @vpn_blocked {
-      respond "Access denied: Your IP is not allowed to access this resource." 403
+      respond "Access denied: Your IP {client_ip} is not allowed to access this resource." 403
     }
   '';
 
