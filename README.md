@@ -98,9 +98,16 @@ sudo sh -c 'umask 077; systemd-ask-password -n "pythia key:" > /etc/credstore/hi
 sudo systemctl restart hivegent
 ```
 
-The backend may reach no address but loopback and pythia's (`allowedAddresses`), so a new address of pythia needs updating in `hosts/raise/hivegent.nix`.
-Its Smokescreen proxy of the web tools reaches only the hosts `security.web_urls` allows, none while web search is off.
-The backend reads its models offline, which `hivegent-fetch` downloads before the first start and after every change to its configuration, or on `sudo systemctl restart hivegent-fetch`, without the backend's credentials, data, or database.
+Hivegent sends chat, auxiliary tasks, OCR, embeddings, reranking, and watermark detection to pythia.
+The backend can reach loopback and pythia's pinned IP address, which is set in `hosts/raise/hivegent.nix`.
+Web search and web fetch are disabled while SearXNG is off.
+PostgreSQL, Rauthy, and the optional user-initiated RAGold transfer are hosted on raise.
+Rauthy sends account email through the University of Trier's mail relay.
+
+Hivegent and pythia read model weights offline during inference.
+Separate fetch services download public model artifacts from Hugging Face during provisioning.
+On raise, `hivegent-fetch` can update the model cache with `sudo systemctl restart hivegent-fetch`.
+The fetcher has its own credential scope and cannot access the application data or PostgreSQL.
 
 Runtime secrets are systemd credentials named after their component, and the unit imports every `hivegent.*` credential from the system credential store.
 Hivegent maps `hivegent.<NAME>` to the setting of the variable `HIVEGENT_<NAME>`, so any setting can be a credential, while llmhop names its credentials after their `${cred:…}` references.
@@ -125,7 +132,7 @@ Remove a secret by deleting its file and restarting.
 
 - The API accepts tokens only of the exact clients `hivegent-spa` and `hivegent-integration`.
 - Hivegent's module enforces a Content Security Policy on the SPA that allows scripts, images, fetches, and frames only from the vhost itself, `blob:`/`data:` URLs, and Rauthy (`caddy.idpOrigins`), so model output cannot exfiltrate data through remote images.
-- The backend runs on the CPU without host devices.
+- The backend runs local document models on the GPU when the NVIDIA driver is enabled.
 - Postgres listens only on its unix socket, and each service role may connect only to the database of the same name.
 
 #### Watermarking
