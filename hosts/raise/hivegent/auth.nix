@@ -5,8 +5,7 @@ let
   inherit (config.custom.rauthy) issuer origin;
 
   # Every OIDC client whose tokens the API accepts, matched exactly, since a
-  # prefix would admit any client an IdP admin later names alike. The SPA one
-  # is the backend's default `auth.frontend_client_id`.
+  # prefix would admit any client an IdP admin later names alike.
   spaClient = "hivegent-spa";
   integrationClient = "hivegent-integration";
 in
@@ -14,6 +13,7 @@ in
   services.hivegent = {
     settings.auth = {
       inherit issuer;
+      frontend_client_id = spaClient;
       audience = [
         spaClient
         integrationClient

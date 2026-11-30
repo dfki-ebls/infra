@@ -99,8 +99,7 @@ sudo systemctl restart hivegent
 ```
 
 Hivegent sends chat, auxiliary tasks, OCR, embeddings, reranking, and watermark detection to pythia.
-The backend can reach loopback and pythia's pinned IP address, which is set in `hosts/raise/hivegent/network.nix`.
-Web search and web fetch are disabled while SearXNG is off.
+Its whole network policy is in `hosts/raise/hivegent/network.nix`: the backend reaches loopback and pythia's pinned IP address, `hivegent-fetch` reaches public addresses alone, and the web tools are off.
 PostgreSQL, Rauthy, and the optional user-initiated RAGold transfer are hosted on raise.
 Rauthy sends account email through the University of Trier's mail relay.
 
