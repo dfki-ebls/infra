@@ -29,7 +29,7 @@
     nixpkgs.config.cudaSupport = true;
     environment.systemPackages = with pkgs; [
       python3Packages.gpustat
-      nvtopPackages.nvidia
+      nvtop
     ];
   };
 }
