@@ -19,8 +19,8 @@ let
   # authenticates Hivegent with the key of its client `hivegent`, the
   # credential `hivegent.LLM__PROVIDERS__PYTHIA__API_KEY`, see README.
   pythia = inputs.self.nixosConfigurations.pythia.config;
-  pythiaUrl = pythia.services.caddy.virtualHosts.root.url;
-  # pythia's public address, which `IPAddressAllow` needs in place of its name.
+  pythiaVhost = pythia.services.caddy.virtualHosts.root;
+  # Use the same address for name resolution and the systemd network policy.
   pythiaAddress = "136.199.45.191";
   inherit (pythia.services.llmhop.vllm) models detectors;
   chatModel = "qwen3.8-27b";
@@ -41,6 +41,8 @@ let
   withWeb = lib.mkIf config.services.searx.enable;
 in
 {
+  networking.hosts.${pythiaAddress} = [ pythiaVhost.domain ];
+
   services.hivegent = {
     enable = true;
 
@@ -105,7 +107,7 @@ in
         # model batches rather than any rate limit refusing them.
         caption_concurrency = 16;
         providers.pythia = {
-          base_url = "${pythiaUrl}/v1";
+          base_url = "${pythiaVhost.url}/v1";
           inference_provider = "vllm";
         };
         models = {
@@ -130,6 +132,7 @@ in
 
       # A change of model or dimension re-embeds every chunk at boot.
       embedding = {
+        # Use the OpenAI-compatible embeddings API served by pythia's vLLM.
         provider = "openai";
         endpoint = "pythia";
         model = "qwen3-embedding-4b";
