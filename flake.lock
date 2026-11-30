@@ -332,11 +332,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796038043,
-        "narHash": "sha256-GkdT6056l94QCOAgzNqnexnnj+l0r9R4hFJFMWLVqNk=",
+        "lastModified": 1796041543,
+        "narHash": "sha256-13WJwfENu0item2vG39Zd+20YTyGg0GKy/jgqoH0cP8=",
         "owner": "dfki-ebls",
         "repo": "hivegent",
-        "rev": "a4e173a72379331d12a46773774b10f17a3b4041",
+        "rev": "ff4280455d1f40233e6ecbada7283a0cdea57d96",
         "type": "github"
       },
       "original": {
@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796037650,
-        "narHash": "sha256-4k7xSrCy8VhgxFVFwd5AlLA81wqcJGU7p3+N0s7KtH4=",
+        "lastModified": 1796040364,
+        "narHash": "sha256-7IIcCbH6SPZiT2K2z5rNfXaB//r8hu3gP3k0/MJf1AI=",
         "owner": "dfki-ebls",
         "repo": "ragold",
-        "rev": "3e008cd13b906266d190a9442f67ea150048e98b",
+        "rev": "fe984eb6a7f7617dd235ccefc578f1bbcf782ec2",
         "type": "github"
       },
       "original": {
