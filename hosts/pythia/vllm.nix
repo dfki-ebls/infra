@@ -21,6 +21,15 @@ let
   # The official repository's tokenizer, which every quantization shares, keeps
   # detection independent of the checkpoint served.
   tokenizer = "Qwen/Qwen3.8-27B";
+  # The settings of the embedding and reranking models, which score a prompt
+  # in one prefill and so gain little from CUDA graphs, which fault their
+  # engines under sustained load on sm_120 (Xid 43).
+  # https://github.com/vllm-project/vllm/issues/54331
+  pooling = {
+    runner = "pooling";
+    quantization = "fp8_per_block";
+    enforce-eager = true;
+  };
   # Shared by the generating worker and its detector.
   watermark.settings = {
     # The algorithm that supports speculative decoding.
@@ -128,10 +137,8 @@ lib.mkIf config.custom.enableNvidia {
       "qwen3-embedding-4b" = {
         model = "Qwen/Qwen3-Embedding-4B";
         environment = maxQ;
-        settings = {
-          runner = "pooling";
+        settings = pooling // {
           convert = "embed";
-          quantization = "fp8_per_block";
           # Weights and the KV cache of one prompt at `max-model-len`.
           gpu-memory-utilization = 0.1;
           # Half the trained 32K, with headroom over the 8K chunks that
@@ -149,8 +156,7 @@ lib.mkIf config.custom.enableNvidia {
       "qwen3-reranker-4b" = {
         model = "Qwen/Qwen3-Reranker-4B";
         environment = maxQ;
-        settings = {
-          runner = "pooling";
+        settings = pooling // {
           hf-overrides = {
             architectures = [ "Qwen3ForSequenceClassification" ];
             classifier_from_token = [
@@ -163,7 +169,6 @@ lib.mkIf config.custom.enableNvidia {
             url = "https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/examples/pooling/score/template/qwen3_reranker.jinja";
             hash = "sha256-4e6Y5pqrey2jZu3xxQ787zfjS0oMUPuBYzYhPmjZBHo=";
           };
-          quantization = "fp8_per_block";
           # Weights and the activations of a batch of query and chunk pairs.
           gpu-memory-utilization = 0.1;
           max-model-len = "8K";
