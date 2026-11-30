@@ -134,12 +134,13 @@ lib.mkIf config.custom.enableNvidia {
       };
 
       # https://github.com/QwenLM/Qwen3-Embedding
-      "qwen3-embedding-4b" = {
-        model = "Qwen/Qwen3-Embedding-4B";
+      "qwen3-embedding-0.6b" = {
+        model = "Qwen/Qwen3-Embedding-0.6B";
         environment = maxQ;
         settings = pooling // {
           convert = "embed";
-          # Weights and the KV cache of one prompt at `max-model-len`.
+          # Weights under 1 GiB leave KV cache for about four prompts at
+          # `max-model-len`, more than a step batches, so compute bounds it.
           gpu-memory-utilization = 0.1;
           # Half the trained 32K, with headroom over the 8K chunks that
           # OpenAI-style clients send, counted with other tokenizers.
@@ -153,8 +154,8 @@ lib.mkIf config.custom.enableNvidia {
       # the logits of "no" and "yes", with the instruction a request may set.
       # https://github.com/QwenLM/Qwen3-Embedding
       # https://docs.vllm.ai/en/latest/models/pooling_models/scoring/
-      "qwen3-reranker-4b" = {
-        model = "Qwen/Qwen3-Reranker-4B";
+      "qwen3-reranker-0.6b" = {
+        model = "Qwen/Qwen3-Reranker-0.6B";
         environment = maxQ;
         settings = pooling // {
           hf-overrides = {

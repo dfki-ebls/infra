@@ -347,9 +347,9 @@ sudo systemctl restart caddy
 
 Caddy serves llmhop's models over TLS at `https://pythia.dfki.uni-trier.de` (`hosts/pythia/llmhop.nix`), proxying to llmhop's unix socket, and each client authenticates with its own bearer key.
 For debugging, admins forward llmhop's listener `wheel` with `ssh -L 8080:/run/llmhop/wheel.sock pythia`, then call `http://localhost:8080` without a key as the client `admin`, also from BearChat's dev server with `BEARCHAT_PROXY=http://localhost:8080 npm run dev`.
-The models are `qwen3.8-27b` for chat, `qwen3-embedding-4b` for embeddings of up to 16K tokens, whose queries take the prefix `Instruct: <task>\nQuery:` while documents take none, and `lightonocr-3-4b` for OCR, which turns one page image per chat completion into Markdown, with layout boxes if the text is `grounding`.
+The models are `qwen3.8-27b` for chat, `qwen3-embedding-0.6b` for embeddings of up to 16K tokens, whose queries take the prefix `Instruct: <task>\nQuery:` while documents take none, and `lightonocr-3-4b` for OCR, which turns one page image per chat completion into Markdown, with layout boxes if the text is `grounding`.
 `qwen3.6-35b-a3b` serves many concurrent short tasks such as image captions, summaries and follow-up questions, without thinking unless a request sets `chat_template_kwargs.enable_thinking`.
-`qwen3-reranker-4b` scores documents for a query on `/v1/rerank`, following the `instruction` of a request.
+`qwen3-reranker-0.6b` scores documents for a query on `/v1/rerank`, following the `instruction` of a request.
 The decision model `d3` is declared but off, since the reranker holds its share of the Max-Q, so re-enabling it means taking that share back.
 Both Qwen models also answer typed questions (`choice`, `noul`, `score`) on `/v1/systemone` with a probability for every option, reading each option's label from their first token, see [vLLM's docs](https://docs.vllm.ai/en/latest/models/structured_decisions_models/).
 Docling's `lightonocr3_4b` preset reaches it through its API engine with the `model` param set to `lightonocr-3-4b`.

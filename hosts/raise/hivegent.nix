@@ -28,8 +28,6 @@ let
   ocrModel = "lightonocr-3-4b";
   # The task of the embedding queries and the reranker.
   retrievalTask = "Given a question, retrieve passages that answer it";
-  # Cut from the native 2560 (MRL), which keeps the half-precision index small.
-  embeddingDimension = 1024;
   # The model's own limit, since it rejects a request over it.
   maxImages = model: models.${model}.settings.limit-mm-per-prompt.image.count;
   withTransparency = lib.mkIf (detectors ? watermark);
@@ -135,24 +133,22 @@ in
         # Use the OpenAI-compatible embeddings API served by pythia's vLLM.
         provider = "openai";
         endpoint = "pythia";
-        model = "qwen3-embedding-4b";
-        dimension = embeddingDimension;
+        model = "qwen3-embedding-0.6b";
+        # The model's native size.
+        dimension = 1024;
         # Qwen3-Embedding instructs queries, while documents take no prefix.
         query_prefix = "Instruct: ${retrievalTask}\nQuery:";
         # Requests in flight per document or page of a re-embedding, queued by vLLM.
         concurrency = 16;
-        request = {
-          dimensions = embeddingDimension;
-          # vLLM truncates over-long chunks rather than refusing them.
-          extra_body.truncate_prompt_tokens = -1;
-        };
+        # vLLM truncates over-long chunks rather than refusing them.
+        request.extra_body.truncate_prompt_tokens = -1;
       };
 
       # Rescores the hybrid candidates of every search on pythia.
       rerank = {
         provider = "http";
         endpoint = "pythia";
-        model = "qwen3-reranker-4b";
+        model = "qwen3-reranker-0.6b";
         instruction = retrievalTask;
         # vLLM truncates a chunk over `max-model-len` rather than failing the search.
         request.truncate_prompt_tokens = -1;
