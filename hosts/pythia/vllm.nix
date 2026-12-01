@@ -23,11 +23,12 @@ let
   tokenizer = "Qwen/Qwen3.8-27B";
   # The settings of the embedding and reranking models, which score a prompt
   # in one prefill and so gain little from CUDA graphs, which fault their
-  # engines under sustained load on sm_120 (Xid 43).
+  # engines under sustained load on sm_120 (Xid 43). Their weights stay in
+  # full precision, since fp8 would save under 1 GB and barely speed up their
+  # small matrices.
   # https://github.com/vllm-project/vllm/issues/54331
   pooling = {
     runner = "pooling";
-    quantization = "fp8_per_block";
     enforce-eager = true;
   };
   # Shared by the generating worker and its detector.
@@ -139,7 +140,7 @@ lib.mkIf config.custom.enableNvidia {
         environment = maxQ;
         settings = pooling // {
           convert = "embed";
-          # Weights under 1 GiB leave KV cache for about four prompts at
+          # Weights of 1.2 GB leave KV cache for about four prompts at
           # `max-model-len`, more than a step batches, so compute bounds it.
           gpu-memory-utilization = 0.1;
           # Half the trained 32K, with headroom over the 8K chunks that
@@ -184,18 +185,12 @@ lib.mkIf config.custom.enableNvidia {
       "lightonocr-3-4b" = {
         model = "lightonai/LightOnOCR-3-4B";
         environment = maxQ;
+        # Full precision, as upstream tests it, since a transcription needs
+        # every character.
         settings = {
-          quantization = "fp8_per_block";
-          # Reads the page in full precision. The tiny gate projections of the
-          # linear attention (N=32) stay unquantized, since vLLM picks CUTLASS
-          # for them, which rejects that shape on SM120.
-          # https://github.com/vllm-project/vllm/pull/54182
-          quantization-config.ignore = [
-            "visual.*"
-            "*.in_proj_ba"
-          ];
-          # KV cache for the pages in flight below.
-          gpu-memory-utilization = 0.3;
+          # Weights of 9 GB and the KV cache and linear-attention state of
+          # the pages in flight below, about 13 GB at `max-model-len`.
+          gpu-memory-utilization = 0.25;
           max-model-len = "18K"; # upstream recommends 18000
           # Pages whose KV cache fits at once, while further ones of LightOn's
           # client, which keeps 64 in flight, queue rather than preempt.
@@ -225,7 +220,7 @@ lib.mkIf config.custom.enableNvidia {
         model = "nvidia/Qwen3.6-35B-A3B-NVFP4";
         environment = maxQ;
         settings = {
-          gpu-memory-utilization = 0.45;
+          gpu-memory-utilization = 0.5;
           attention-backend = "flashinfer";
           kv-cache-dtype = "fp8";
           # Only a quarter of the layers keep a KV cache, so long documents
