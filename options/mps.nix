@@ -14,7 +14,6 @@ let
   toml = pkgs.formats.toml { };
   nvidia = config.hardware.nvidia.package;
   control = lib.getExe' nvidia.bin "nvidia-cuda-mps-control";
-  smi = lib.getExe' nvidia.bin "nvidia-smi";
   runtimeDirectory = "nvidia-mps";
 
   computeMode =
@@ -22,7 +21,7 @@ let
     map (
       device:
       utils.escapeSystemdExecArgs [
-        smi
+        (lib.getExe' nvidia.bin "nvidia-smi")
         "--id=${device}"
         "--compute-mode=${mode}"
       ]
