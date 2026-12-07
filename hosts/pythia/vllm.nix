@@ -48,9 +48,9 @@ lib.mkIf config.custom.enableNvidia {
   # Caps the spikes of the Workstation Editions, one of which dropped off the
   # bus under load (Xid 79, PCIe surprise down), at little cost to decoding,
   # which memory bandwidth bounds. The Max-Q keeps its default of 300 W.
-  custom.nvidiaPowerLimits = {
-    "00000000:11:00.0" = 450;
-    "00000000:F1:00.0" = 450;
+  custom.nvidiaSmi = {
+    "00000000:11:00.0".power-limit = 450;
+    "00000000:F1:00.0".power-limit = 450;
   };
 
   services.llmhop.vllm = {

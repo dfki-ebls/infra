@@ -6,7 +6,22 @@
   ...
 }:
 let
-  powerLimits = config.custom.nvidiaPowerLimits;
+  # One call per option, so each applies on its own.
+  smiCalls = lib.concatLists (
+    lib.mapAttrsToList (
+      device: settings:
+      lib.mapAttrsToList (
+        name: value:
+        utils.escapeSystemdExecArgs (
+          [ (lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi") ]
+          ++ lib.cli.toCommandLineGNU { } {
+            id = device;
+            ${name} = value;
+          }
+        )
+      ) settings
+    ) config.custom.nvidiaSmi
+  );
 in
 {
   options.custom = {
@@ -14,15 +29,18 @@ in
       default = true;
     };
 
-    nvidiaPowerLimits = lib.mkOption {
-      type = lib.types.attrsOf lib.types.ints.positive;
+    nvidiaSmi = lib.mkOption {
+      type = with lib.types; attrsOf (attrsOf (either ints.positive str));
       default = { };
-      example."00000000:F1:00.0" = 450;
+      example."00000000:F1:00.0" = {
+        power-limit = 450;
+        lock-gpu-clocks = "210,2400";
+      };
       description = ''
-        Power limits in watts by GPU PCI bus ID, UUID or index, applied at
-        boot and held by the persistence daemon. The driver restores the
-        default limit when it unloads, so a removed entry takes effect on
-        the next reboot.
+        Long `nvidia-smi` options by GPU PCI bus ID, UUID or index, applied
+        at boot and held by the persistence daemon. The driver restores the
+        defaults when it unloads, so a removed entry takes effect on the
+        next reboot.
       '';
     };
   };
@@ -50,22 +68,15 @@ in
       nvtop
     ];
 
-    systemd.services.nvidia-power-limits = lib.mkIf (powerLimits != { }) {
-      description = "NVIDIA GPU power limits";
+    systemd.services.nvidia-smi = lib.mkIf (smiCalls != [ ]) {
+      description = "NVIDIA GPU settings";
       wantedBy = [ "multi-user.target" ];
       requires = [ "nvidia-persistenced.service" ];
       after = [ "nvidia-persistenced.service" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = lib.mapAttrsToList (
-          device: watts:
-          utils.escapeSystemdExecArgs [
-            (lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi")
-            "--id=${device}"
-            "--power-limit=${toString watts}"
-          ]
-        ) powerLimits;
+        ExecStart = smiCalls;
       };
     };
   };
