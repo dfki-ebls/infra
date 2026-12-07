@@ -33,11 +33,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796129130,
-        "narHash": "sha256-cb00A1FyL3+CuRppu3ZyJtEInCYXovYMyySn/q3FFXc=",
+        "lastModified": 1796638365,
+        "narHash": "sha256-ZLpSqWkDeknoTsBrPxG7t4Bn0KpRaz/W6aX0HpfbfSo=",
         "owner": "mirkolenz",
         "repo": "bearchat",
-        "rev": "3f6ca307e0741db308e9915870dca57a42bd60a0",
+        "rev": "f71f8bf50287a556fc67eeef5794a0fd18cd722b",
         "type": "github"
       },
       "original": {
@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796042018,
-        "narHash": "sha256-9UOIICKl0jWW2v85IH5/xwn4eypo73S7/+2r8bNVcUU=",
+        "lastModified": 1796643104,
+        "narHash": "sha256-04zQK9A0iwKEkyrSIcQad4v+cVt29y0bGNRSy3FSkIY=",
         "owner": "dfki-ebls",
         "repo": "ragold",
-        "rev": "48608b5d607a425f62367a34f54efabdfe38a248",
+        "rev": "e707cfdcf1f5849a891c7b842e626a12a80280c8",
         "type": "github"
       },
       "original": {
