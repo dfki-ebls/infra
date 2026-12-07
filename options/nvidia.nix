@@ -6,6 +6,8 @@
   ...
 }:
 let
+  smi = lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi";
+
   # One call per option, so each applies on its own.
   smiCalls = lib.concatLists (
     lib.mapAttrsToList (
@@ -13,7 +15,7 @@ let
       lib.mapAttrsToList (
         name: value:
         utils.escapeSystemdExecArgs (
-          [ (lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi") ]
+          [ smi ]
           ++ lib.cli.toCommandLineGNU { } {
             id = device;
             ${name} = value;
@@ -68,7 +70,7 @@ in
       nvtop
     ];
 
-    systemd.services.nvidia-smi = lib.mkIf (smiCalls != [ ]) {
+    systemd.services.nvidia-smi = {
       description = "NVIDIA GPU settings";
       wantedBy = [ "multi-user.target" ];
       requires = [ "nvidia-persistenced.service" ];
@@ -76,7 +78,15 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = smiCalls;
+        # ECC on every GPU, which the inforom keeps across reboots.
+        # A change is pending until the next reboot or GPU reset.
+        ExecStart = [
+          (utils.escapeSystemdExecArgs [
+            smi
+            "--ecc-config=1"
+          ])
+        ]
+        ++ smiCalls;
       };
     };
   };
