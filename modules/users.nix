@@ -22,6 +22,7 @@
         uid = 1001;
         isNormalUser = true;
         group = "isg-tr";
+        extraGroups = [ "wheel" ];
         openssh.authorizedKeys.keys = [
           "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDTpxAZfLTEP+M65muqy/SMIf//BHk6QPG3pYHcFEz5cFU3VaNLviqitbpFqKbBr8KC0vcdk4mM3ca3ED+ng+FySqN1Vz011UVkvoLiTAdKxUR+WXVtEycU+kyc+nYtl/VJNaYa0qK6a5BAt/V+uIWlAy+0VIWRl7kPdhzuQbPLHE5Ej22I1gU180G92Uw+ktZHmReUXz0+bXUwSYQfYNBItAb/SjW5rhVFidSRg4j3pXU+Yuml7DyU8/ILjqpESGYOQct0ua/MOkgh05sZiMM8zJZFsEAZHkvS9OjWsZaRpTLoLe5cUyMhwUcrBFb5vfcdqnowqpWFtoJFFYVG8ARB2HBOmQ6K6kOJsV0txYBeAnw+qdNFm/FR9pHgJtse4W9HdbgbZ3x8Y+kWEHm5bOsaCYV0g1h1l+gsBrM7MyNv+ZYqgKx3qFIeRM9IbZJjlwa071pmSQTJvkUHr1gZLcEQjaSDMweeeqKESjaYw7fs9/QCXr/BIdG/tzVHl+5gQZ8tOGHmPFJ5yKbDyDxNhnKt01niTau2UtK2KP6TbsQc2eCmgbxw50gJPeNuJAAzghpiGQoKoj36ASfti72yWcla8qQzBX4MgUStoqtpRsdVjJFTPeYV66i9ayeJNcX67QsR/I/g91lZpcuH/KH7POrAC/K95+GsfLZXIjw/SW2onQ=="
         ];

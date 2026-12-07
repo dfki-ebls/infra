@@ -291,7 +291,7 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel
 
 ### Installation
 
-Build the installer image with the NVIDIA driver, which accepts the admin's SSH keys for `root`, and write it to a USB stick:
+Build the installer image with the NVIDIA driver, which accepts the users' SSH keys for `root`, and write it to a USB stick:
 
 ```bash
 nix build .#legacyPackages.x86_64-linux.installer.iso-installer
