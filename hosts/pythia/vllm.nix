@@ -45,12 +45,21 @@ lib.mkIf config.custom.enableNvidia {
   # Leaves host memory to the pinned KV offloading of Qwen3.8 below (32 GiB).
   boot.extraModprobeConfig = "options zfs zfs_arc_max=${toString (32 * 1024 * 1024 * 1024)}";
 
-  # Caps the spikes of the Workstation Editions, one of which dropped off the
-  # bus under load (Xid 79, PCIe surprise down), at little cost to decoding,
-  # which memory bandwidth bounds. The Max-Q keeps its default of 300 W.
+  # Caps the spikes of the cards, one of which dropped off the bus under load
+  # (Xid 79, PCIe surprise down), at little cost to decoding, which memory
+  # bandwidth bounds. The clocks stay below the rated boost of 2617 MHz, or
+  # 2280 MHz for the Max-Q, which keeps its default power limit of 300 W.
+  # Their floor keeps the cards out of their deepest idle state.
   custom.nvidiaSmi = {
-    "00000000:11:00.0".power-limit = 450;
-    "00000000:F1:00.0".power-limit = 450;
+    "00000000:11:00.0" = {
+      power-limit = 450;
+      lock-gpu-clocks = "600,2400";
+    };
+    "00000000:21:00.0".lock-gpu-clocks = "600,2100";
+    "00000000:F1:00.0" = {
+      power-limit = 450;
+      lock-gpu-clocks = "600,2400";
+    };
   };
 
   services.llmhop.vllm = {
