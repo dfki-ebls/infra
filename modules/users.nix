@@ -2,7 +2,7 @@
 {
   users = {
     mutableUsers = false;
-    defaultUserShell = pkgs.fish;
+    defaultUserShell = pkgs.bashInteractive;
     users = {
       # No passwords set, sudo authenticates via rssh.
       mlenz = {
@@ -11,6 +11,7 @@
         isNormalUser = true;
         group = "mlenz";
         extraGroups = [ "wheel" ];
+        shell = pkgs.fish;
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFT0P6ZLB5QOtEdpPHCF0frL3WJEQQGEpMf2r010gYH3 mlenz@macbook"
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPg/jZmSr0LiCm5FKAcF54UJXK8GNgDO4op0MiASNadb mlenz@iphone"
