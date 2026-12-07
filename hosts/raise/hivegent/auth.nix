@@ -33,7 +33,7 @@ in
       id = spaClient;
       name = "Hivegent";
       client_uri = hivegentUrl;
-      contacts = [ config.custom.admin.mail ];
+      contacts = [ "mirko.lenz@dfki.de" ];
       redirect_uris = [ "${hivegentUrl}/" ];
       post_logout_redirect_uris = redirect_uris;
       allowed_origins = [ hivegentUrl ];

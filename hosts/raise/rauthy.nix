@@ -32,7 +32,7 @@ in
     settings = {
       bootstrap = {
         # Rauthy logs the one-time password for this user on first DB init.
-        admin_email = config.custom.admin.mail;
+        admin_email = "mirko.lenz@dfki.de";
       };
 
       # Put the client id into the `sub` of client_credentials tokens.
@@ -78,7 +78,7 @@ in
       # Rauthy's default connection mode, which builds a lettre `relay()`
       # transport over TLS. https://sebadob.github.io/rauthy/config/config.html
       email = {
-        rauthy_admin_email = config.custom.admin.mail;
+        rauthy_admin_email = "mirko.lenz@dfki.de";
         smtp_url = "mail.wi2.uni-trier.de";
         smtp_port = 465;
         smtp_username = mail;
@@ -87,7 +87,7 @@ in
       };
 
       events = {
-        email = config.custom.admin.mail;
+        email = "mirko.lenz@dfki.de";
         # Rauthy would otherwise poll the GitHub API for new releases.
         disable_app_version_check = true;
       };

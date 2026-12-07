@@ -5,10 +5,8 @@
   ...
 }:
 let
-  admin = config.custom.admin;
-
   ragold = inputs.ragold.packages.${pkgs.stdenv.system}.default.overrideAttrs {
-    VITE_CONTACT_INFO = "${admin.name} <${admin.mail}>";
+    VITE_CONTACT_INFO = "Mirko Lenz <mirko.lenz@dfki.de>";
   };
 in
 {

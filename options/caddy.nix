@@ -207,7 +207,6 @@ in
     services.caddy = {
       package = pkgs.caddy-custom;
       openFirewall = !cfg.loopbackOnly;
-      email = lib.mkIf (!installedCertificates) config.custom.admin.mail;
       enableReload = false; # requires admin api
       globalConfig = lib.mkMerge [
         (lib.mkIf installedCertificates "auto_https disable_certs")

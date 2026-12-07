@@ -3,7 +3,7 @@
 {
   virtualisation.vmVariant = {
     custom.enableNvidia = false;
-    users.users.${config.custom.admin.login}.password = "";
+    users.users.mlenz.password = "";
     security.sudo-rs.wheelNeedsPassword = false;
     virtualisation = {
       graphics = false;

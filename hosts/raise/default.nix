@@ -15,7 +15,10 @@
   system.stateVersion = "26.05";
 
   custom.rootDomain = lib.mkDefault "raise.dfki.dev";
-  services.caddy.enable = true;
+  services.caddy = {
+    enable = true;
+    email = "mirko.lenz@dfki.de";
+  };
 
   # DFKI operates this instance and issues Hivegent's additional terms itself.
   services.hivegent.settings.accept_terms = true;

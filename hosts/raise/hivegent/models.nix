@@ -92,7 +92,7 @@ in
       endpoint = "pythia";
       detector_path = "/llmhop/proxy/${detectors.watermark.name}/detect";
       report_issuer = config.services.caddy.virtualHosts.hivegent.url;
-      contact_email = config.custom.admin.mail;
+      contact_email = "mirko.lenz@dfki.de";
     };
   };
 

@@ -3,7 +3,6 @@
 # It ships the hosts' NVIDIA driver, so `nvidia-smi` lists the GPUs in PCI bus
 # order before installing, as the README asks.
 {
-  config,
   inputs,
   modulesPath,
   ...
@@ -11,8 +10,6 @@
 {
   imports = [
     inputs.determinate.nixosModules.default
-    ../options/admin.nix
-    ../modules/admin.nix
     ../options/nvidia.nix
     # Declares `system.installer.channel.enable`, which the image variants
     # otherwise only get through their installation profiles.
@@ -23,7 +20,11 @@
   nixpkgs.config = inputs.self.nixpkgsConfig;
 
   services.openssh.enable = true;
-  users.users.root.openssh.authorizedKeys.keys = config.custom.admin.sshKeys;
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFT0P6ZLB5QOtEdpPHCF0frL3WJEQQGEpMf2r010gYH3 mlenz@macbook"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPg/jZmSr0LiCm5FKAcF54UJXK8GNgDO4op0MiASNadb mlenz@iphone"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHTD8HTidTJM3RLmU+WW7tBlDz6L2x8zoHJhqzA6m3+B mlenz@1password"
+  ];
 
   # Hosts install from the flake, so no channel is needed.
   nix.channel.enable = false;
