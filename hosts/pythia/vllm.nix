@@ -49,16 +49,17 @@ lib.mkIf config.custom.enableNvidia {
   # (Xid 79, PCIe surprise down), at little cost to decoding, which memory
   # bandwidth bounds. The clocks stay below the rated boost of 2617 MHz, or
   # 2280 MHz for the Max-Q, which keeps its default power limit of 300 W.
-  # Their floor keeps the cards out of their deepest idle state.
+  # Their floor keeps the cards out of their deepest idle state (P8),
+  # which the Max-Q leaves only above 600 MHz.
   custom.nvidiaSmi = {
     "00000000:11:00.0" = {
       power-limit = 450;
-      lock-gpu-clocks = "600,2400";
+      lock-gpu-clocks = "900,2400";
     };
-    "00000000:21:00.0".lock-gpu-clocks = "600,2100";
+    "00000000:21:00.0".lock-gpu-clocks = "900,2100";
     "00000000:F1:00.0" = {
       power-limit = 450;
-      lock-gpu-clocks = "600,2400";
+      lock-gpu-clocks = "900,2400";
     };
   };
 
