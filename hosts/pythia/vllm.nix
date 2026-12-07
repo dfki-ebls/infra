@@ -9,9 +9,14 @@
   ...
 }:
 let
-  # The Max-Q at PCI 21:00.0, which the embedding, reranking, OCR, auxiliary
-  # and decision models share.
-  maxQ.CUDA_VISIBLE_DEVICES = "1";
+  # The cards by index in PCI bus order, see README: the Workstation Editions
+  # at PCI 11:00.0 and F1:00.0, and the Max-Q at 21:00.0, which the
+  # embedding, reranking, OCR, auxiliary and decision models share.
+  gpus = {
+    ws0 = "0";
+    maxq = "1";
+    ws1 = "2";
+  };
   imgSize = 2048;
   # Enough detail for captions at a fraction of the tokens.
   auxImgSize = 1536;
@@ -63,6 +68,12 @@ lib.mkIf config.custom.enableNvidia {
     };
   };
 
+  # Models on the Max-Q start one at a time, in parallel to Qwen3.8.
+  services.llmhop.gpus = lib.mapAttrs (_: id: {
+    vendor = "nvidia";
+    inherit id;
+  }) gpus;
+
   services.llmhop.vllm = {
     enable = true;
 
@@ -72,8 +83,10 @@ lib.mkIf config.custom.enableNvidia {
       # turn of a session.
       "qwen3.8-27b" = {
         model = "nvidia/Qwen3.8-27B-NVFP4";
-        # Both Workstation Editions at PCI 11:00.0 and F1:00.0, see README.
-        environment.CUDA_VISIBLE_DEVICES = "0,2";
+        gpus = [
+          "ws0"
+          "ws1"
+        ];
         inherit watermark;
         # https://unsloth.ai/docs/models/qwen3.8
         # https://recipes.vllm.ai/Qwen/Qwen3.8-27B
@@ -155,7 +168,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://github.com/QwenLM/Qwen3-Embedding
       "qwen3-embedding-0.6b" = {
         model = "Qwen/Qwen3-Embedding-0.6B";
-        environment = maxQ;
+        gpus = [ "maxq" ];
         settings = pooling // {
           convert = "embed";
           # Weights of 1.2 GB leave KV cache for about four prompts at
@@ -175,7 +188,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://docs.vllm.ai/en/latest/models/pooling_models/scoring/
       "qwen3-reranker-0.6b" = {
         model = "Qwen/Qwen3-Reranker-0.6B";
-        environment = maxQ;
+        gpus = [ "maxq" ];
         settings = pooling // {
           hf-overrides = {
             architectures = [ "Qwen3ForSequenceClassification" ];
@@ -202,7 +215,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://github.com/lightonai/LightOnOCR
       "lightonocr-3-4b" = {
         model = "lightonai/LightOnOCR-3-4B";
-        environment = maxQ;
+        gpus = [ "maxq" ];
         # Full precision, as upstream tests it, since a transcription needs
         # every character.
         settings = {
@@ -236,7 +249,7 @@ lib.mkIf config.custom.enableNvidia {
       # https://huggingface.co/Qwen/Qwen3.6-35B-A3B
       "qwen3.6-35b-a3b" = {
         model = "nvidia/Qwen3.6-35B-A3B-NVFP4";
-        environment = maxQ;
+        gpus = [ "maxq" ];
         settings = {
           gpu-memory-utilization = 0.5;
           attention-backend = "flashinfer";
@@ -294,7 +307,7 @@ lib.mkIf config.custom.enableNvidia {
         # auxiliary and OCR models, it needs back.
         enable = false;
         model = "vllm-sr/d3-NVFP4";
-        environment = maxQ;
+        gpus = [ "maxq" ];
         settings = {
           # Weights take 17.2 GB, the rest holds the activations of one prompt
           # at `max-model-len`, which is prefilled in a single step.
@@ -324,15 +337,14 @@ lib.mkIf config.custom.enableNvidia {
   # than taking turns, see README.
   custom.mps = {
     enable = false;
-    devices = [ maxQ.CUDA_VISIBLE_DEVICES ];
+    devices = [ gpus.maxq ];
     settings.servers.maxq = {
       inherit (config.services.llmhop.vllm) uid;
-      allowed_devices = maxQ.CUDA_VISIBLE_DEVICES;
+      allowed_devices = gpus.maxq;
     };
     units = lib.mapAttrs' (_: model: lib.nameValuePair model.unit "maxq") (
       lib.filterAttrs (
-        _: model:
-        model.enable && model.environment.CUDA_VISIBLE_DEVICES or null == maxQ.CUDA_VISIBLE_DEVICES
+        _: model: model.enable && model.gpus == [ "maxq" ]
       ) config.services.llmhop.vllm.models
     );
   };
