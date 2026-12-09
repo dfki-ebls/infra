@@ -4,6 +4,10 @@
 {
   imports = [ inputs.bearchat.nixosModules.default ];
 
+  # Browsers stall over HTTP/3 through OpenVPN, and the protocols apply to
+  # the whole listener, so llmhop on the same vhost loses HTTP/3 too.
+  custom.serversExtraConfig = "protocols h1 h2";
+
   services.bearchat = {
     enable = true;
     virtualHost = "root";

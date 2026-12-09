@@ -185,6 +185,12 @@ in
       };
       installedCertificates = lib.mkEnableOption "serving the installed certificate files `caddy.tls.cert` and `caddy.tls.key` from the credential store instead of ACME certificates";
       loopbackOnly = lib.mkEnableOption "serving the vhosts below localhost over plain HTTP on loopback only, such as for testing through SSH port forwarding";
+      serversExtraConfig = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+        example = "protocols h1 h2";
+        description = "Extra Caddyfile options of the global `servers` block, applying to all vhosts.";
+      };
     };
 
     services.caddy.virtualHosts = lib.mkOption {
@@ -227,6 +233,7 @@ in
               read_body   10m
               idle        2m
             }
+            ${cfg.serversExtraConfig}
           }
         ''
       ];
