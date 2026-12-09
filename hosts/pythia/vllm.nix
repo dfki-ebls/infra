@@ -334,7 +334,7 @@ lib.mkIf config.custom.enableNvidia {
   };
 
   # The models of the Max-Q run their kernels side by side through MPS rather
-  # than taking turns, see README.
+  # than taking turns, see `options/mps.nix`. Off until tried on the host.
   custom.mps = {
     enable = false;
     devices = [ gpus.maxq ];
