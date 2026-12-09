@@ -15,6 +15,15 @@
     path = "/chat";
     redirectRoot = true;
     upstream = "unix/${config.services.llmhop.gateway.listen.default.socket}";
-    settings.locked.model = "qwen3.8-27b";
+    settings = {
+      locked.model = "qwen3.8-27b";
+      # The chat template rejects the other levels.
+      reasoningLevels."qwen3.8-27b" = [
+        "provider-default"
+        "low"
+        "medium"
+        "xhigh"
+      ];
+    };
   };
 }
