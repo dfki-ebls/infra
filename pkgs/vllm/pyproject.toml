@@ -4,11 +4,15 @@ version = "0.0.0"
 requires-python = "==3.14.*"
 dependencies = [
   # Prebuilt kernels, so flashinfer loads them instead of invoking nvcc on every cold start.
-  "flashinfer-cubin==0.7.3",
-  "flashinfer-jit-cache==0.7.3",
-  "flashinfer-jit-cache-sm120f==0.7.3+cu130",
-  "flashinfer-python==0.7.3",
-  "vllm==0.34.0",
+  "flashinfer-cubin==0.7.6.post1",
+  "flashinfer-jit-cache==0.7.6.post1",
+  "flashinfer-jit-cache-sm120f==0.7.6.post1+cu130",
+  "flashinfer-python==0.7.6.post1",
+  # Listed so their source applies, vLLM pins the versions.
+  "torch",
+  "torchaudio",
+  "torchvision",
+  "vllm==0.35.0",
 ]
 
 [tool.uv]
@@ -21,12 +25,20 @@ preview-features = ["index-exclude-newer"]
 name = "flashinfer-jit-cache"
 requires-dist = ["flashinfer-jit-cache-sm120f"]
 
+# The CUDA line vLLM's wheels are built against, PyPI's torch is on CUDA 13.0.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+exclude-newer = false
+
 [[tool.uv.index]]
 name = "flashinfer"
 url = "https://flashinfer.ai/whl"
 explicit = true
 exclude-newer = false
 
+# FlashInfer's pick for a CUDA 13.2 runtime, as it publishes no cu132 wheels.
 [[tool.uv.index]]
 name = "flashinfer-cu130"
 url = "https://flashinfer.ai/whl/cu130"
@@ -37,3 +49,6 @@ exclude-newer = false
 flashinfer-cubin = { index = "flashinfer" }
 flashinfer-jit-cache = { index = "flashinfer-cu130" }
 flashinfer-jit-cache-sm120f = { index = "flashinfer-cu130" }
+torch = { index = "pytorch-cu132" }
+torchaudio = { index = "pytorch-cu132" }
+torchvision = { index = "pytorch-cu132" }

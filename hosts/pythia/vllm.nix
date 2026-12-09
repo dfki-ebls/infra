@@ -199,7 +199,7 @@ lib.mkIf config.custom.enableNvidia {
             is_original_qwen3_reranker = true;
           };
           chat-template = pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/vllm-project/vllm/v0.34.0/examples/pooling/score/template/qwen3_reranker.jinja";
+            url = "https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/examples/pooling/score/template/qwen3_reranker.jinja";
             hash = "sha256-4e6Y5pqrey2jZu3xxQ787zfjS0oMUPuBYzYhPmjZBHo=";
           };
           # Weights and the activations of a batch of query and chunk pairs.
