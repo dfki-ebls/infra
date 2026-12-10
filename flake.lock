@@ -33,11 +33,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796849999,
-        "narHash": "sha256-D15aRxmGbQUz6rLZ6iJR9GXV1ifhzx2ineJilbXKw9g=",
+        "lastModified": 1796892948,
+        "narHash": "sha256-v7IhcaxVnOjA3uSAz1F2ufAAnEPJctyWXlA1S0i1dcw=",
         "owner": "mirkolenz",
         "repo": "bearchat",
-        "rev": "6a4a933cc96834d462154fcdcb05d6a643aa346c",
+        "rev": "193ec525defbb5729a2238635f8ed9619224884d",
         "type": "github"
       },
       "original": {
