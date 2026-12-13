@@ -58,6 +58,14 @@ sudo systemctl restart rauthy
 
 ### Hivegent
 
+The backend reaches only local services at `127.0.0.1` and the Pythia address.
+The systemd allowlist covers whole addresses, including every port on each.
+Keep forwarding proxies off those addresses.
+The separate downloader uses its own proxy at `127.0.0.2` and the backend sees the downloaded models read-only.
+Pythia handles prompts, images and retrieval requests.
+Signed-in clients receive replies and can export them to RAGold.
+Keep logs on the hosts and restrict access to authorized operators.
+
 Hivegent uses the models of pythia with its own llmhop key:
 
 ```bash
@@ -65,7 +73,7 @@ Hivegent uses the models of pythia with its own llmhop key:
 sudo llmhop key create hivegent
 # on raise
 sudo sh -c 'umask 077; systemd-ask-password -n "pythia key:" > /etc/credstore/hivegent.LLM__PROVIDERS__PYTHIA__API_KEY'
-sudo systemctl restart hivegent
+sudo systemctl restart hivegent-backend
 ```
 
 Take a [backup](#backup) before upgrading, since its migrations cannot be reverted.
@@ -82,14 +90,17 @@ xh https://hivegent.<domain>/api/v1/directories/~ -A bearer -a "$token"
 ### Backup
 
 ```bash
-sudo systemctl stop hivegent
+sudo systemctl stop hivegent-backend
 sudo systemctl start postgresqlBackup-{hivegent,rauthy}
-sudo tar --zstd -cpf /root/raise.tar.zst --exclude=.cache --exclude=.transient -C / \
+sudo install -d -m 0700 /root/backups
+sudo tar --zstd -cpf /root/backups/raise.tar.zst --exclude=.cache --exclude=.transient -C / \
   var/backup/postgresql var/lib/private etc/credstore etc/rauthy etc/caddy/vpn.d
-sudo systemctl start hivegent
+sudo systemctl start hivegent-backend
 ```
 
-Copy the archive off the host, it holds every secret.
+The archive contains user data and secrets.
+Encrypt it on Raise before transferring it to approved, organization-controlled backup storage.
+Keep the decryption key separate.
 To restore, stop the services, extract the archive to `/`, and load each dump:
 
 ```bash

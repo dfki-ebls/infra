@@ -5,6 +5,8 @@
   ...
 }:
 {
+  systemd.services.postgresql.serviceConfig.PrivateNetwork = true;
+
   services.postgresql = {
     enable = true;
     package = pkgs.postgresql_18;

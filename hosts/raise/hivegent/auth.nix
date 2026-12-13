@@ -22,7 +22,7 @@ in
 
     # The SPA's Content-Security-Policy lets it reach and frame Rauthy for
     # the sign-in and session restoration.
-    caddy.idpOrigins = [ origin ];
+    web.idpOrigins = [ origin ];
   };
 
   # Bootstrap only the SPA client, public without a secret, so Rauthy enforces
@@ -57,7 +57,7 @@ in
     }
   ];
 
-  systemd.services.hivegent = {
+  systemd.services.hivegent-backend = {
     # Discovery from the public issuer goes through Caddy to Rauthy at startup.
     # Ordering only, since Caddy restarts on every vhost change here and a
     # requirement would restart the backend and reload its models with it.

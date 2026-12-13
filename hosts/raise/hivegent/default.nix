@@ -18,7 +18,7 @@ in
 
     # The token left in the credential store by the host's former vLLM, so the
     # hub serves the downloads of `hivegent-fetch` at authenticated rate limits.
-    hfTokenCredential = "huggingface.token";
+    hfToken = "${config.custom.credstoreDirectory}/huggingface.token";
 
     settings = {
       # 32-core, 128 GB host shared with Postgres, Rauthy, and RAGold.

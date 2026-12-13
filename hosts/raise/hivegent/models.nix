@@ -15,8 +15,12 @@ let
   ocrModel = "lightonocr-3-4b";
   # The task of the embedding queries and the reranker.
   retrievalTask = "Given a question, retrieve passages that answer it";
-  # The model's own limit, since it rejects a request over it.
-  maxImages = model: models.${model}.settings.limit-mm-per-prompt.image.count;
+  visionModel = model: {
+    inherit model;
+    provider = "pythia";
+    vision = true;
+    max_images = models.${model}.settings.limit-mm-per-prompt.image.count;
+  };
   withTransparency = lib.mkIf (detectors ? watermark);
 in
 {
@@ -43,20 +47,12 @@ in
         inference_provider = "vllm";
       };
       models = {
-        ${chatModel} = {
-          provider = "pythia";
-          model = chatModel;
-          vision = true;
-          max_images = maxImages chatModel;
+        ${chatModel} = visionModel chatModel // {
           # Qwen3.8 implements `xhigh` in place of `high`.
           reasoning_overrides.high = "xhigh";
         };
         # Only fills the aux role, with reasoning off.
-        ${auxModel} = {
-          provider = "pythia";
-          model = auxModel;
-          vision = true;
-          max_images = maxImages auxModel;
+        ${auxModel} = visionModel auxModel // {
           chat = false;
         };
       };
