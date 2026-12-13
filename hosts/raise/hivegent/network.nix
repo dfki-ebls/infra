@@ -24,8 +24,10 @@ in
       };
 
       # All backend endpoints resolve from /etc/hosts.
-      services.backend.hostResolver = false;
-      allowedAddresses = [ pythiaAddress ];
+      network.operator = {
+        hostResolver = false;
+        allowedAddresses = [ pythiaAddress ];
+      };
     };
   };
 
