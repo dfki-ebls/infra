@@ -332,11 +332,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797177606,
-        "narHash": "sha256-enbdA9oa8fGlhkKs9fnVoG1y27wRrUpWmX061O2TRoc=",
+        "lastModified": 1797188549,
+        "narHash": "sha256-QpK/CFdivpvWF8tTzLsYPnOMjM3wk/qXZQ37XP8PLqk=",
         "owner": "dfki-ebls",
         "repo": "hivegent",
-        "rev": "02646dfe6ff4a2401923de54625ea1218ef15d4f",
+        "rev": "95319731e3b75ffbeae375ca9c2dcfc8bdce854c",
         "type": "github"
       },
       "original": {
