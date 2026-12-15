@@ -332,11 +332,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797238192,
-        "narHash": "sha256-W+L/RLXd/eJ4HDN5BRlH4wuinQydE0m9Hqt/oBpCx7k=",
+        "lastModified": 1797347748,
+        "narHash": "sha256-m2BiJo04mCKHsoX8C7yrFnqrv+1UtQeLhv+PsEu69MU=",
         "owner": "dfki-ebls",
         "repo": "hivegent",
-        "rev": "a13a5af06af307f7d04a3100a896c95e4e2e89f6",
+        "rev": "2922a01f7f4c9b0eb3be8e56a7f94f8b333dbf71",
         "type": "github"
       },
       "original": {
@@ -481,11 +481,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797189117,
+        "narHash": "sha256-zsKOzohNknKI3FfrbWAdSFvq2di/VyGUHtca4IMzQO8=",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1142255.39b5f66b5e5b/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
