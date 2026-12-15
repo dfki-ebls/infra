@@ -92,6 +92,9 @@ lib.mkIf config.custom.enableNvidia {
         # https://recipes.vllm.ai/Qwen/Qwen3.8-27B
         settings = {
           tensor-parallel-size = 2;
+          # The native window, pinned so clients compact ahead of it, since
+          # vLLM caps the output at the room left rather than refusing.
+          max-model-len = 256 * 1024;
           attention-backend = "flashinfer";
           # A card holds more FP8 KV cache than its compute can serve, so
           # NVFP4 would only cost accuracy.

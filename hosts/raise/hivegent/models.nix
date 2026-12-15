@@ -48,6 +48,8 @@ in
       };
       models = {
         ${chatModel} = visionModel chatModel // {
+          # Compaction runs ahead of the window served.
+          context_window = models.${chatModel}.settings.max-model-len;
           # Qwen3.8 implements `xhigh` in place of `high`.
           reasoning_overrides.high = "xhigh";
         };
