@@ -1,4 +1,10 @@
-{ lib', inputs, ... }:
+{
+  config,
+  lib,
+  lib',
+  inputs,
+  ...
+}:
 {
   imports = [
     inputs.determinate.nixosModules.default
@@ -34,6 +40,12 @@
     enable = true;
     memoryPercent = 50;
   };
+
+  # The coredump socket of systemd-coredumpd needs kernel 6.19, and upstream asks to
+  # disable the unit where such a kernel is unavailable. Otherwise it skips itself on
+  # every activation, failing systemd-coredump-register, which it upholds. Coredumps
+  # then use the per-crash `systemd-coredump@.service`.
+  systemd.services.systemd-coredumpd.enable = lib.versionAtLeast config.boot.kernelPackages.kernel.version "6.19";
 
   # Kills the most pressured service or session once memory pressure stays
   # above 80%, before the kernel OOM killer would, which only acts after the
