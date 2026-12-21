@@ -8,13 +8,14 @@
 let
   smi = lib.getExe' config.hardware.nvidia.package.bin "nvidia-smi";
 
-  # One call per option, so each applies on its own.
+  # One call per option, whose failure (`-`) does not skip the others.
   smiCalls = lib.concatLists (
     lib.mapAttrsToList (
       device: settings:
       lib.mapAttrsToList (
         name: value:
-        utils.escapeSystemdExecArgs (
+        "-"
+        + utils.escapeSystemdExecArgs (
           [ smi ]
           ++ lib.cli.toCommandLineGNU { } {
             id = device;
