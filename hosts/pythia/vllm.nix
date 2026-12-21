@@ -56,6 +56,8 @@ lib.mkIf config.custom.enableNvidia {
   # 2280 MHz for the Max-Q, which keeps its default power limit of 300 W.
   # Their floor, the base clock (`tdp`, which `nvidia-smi` accepts only on its
   # own), keeps the cards out of their idle states and shrinks their load steps.
+  # After any load, it holds the memory of the Workstation cards at full clock
+  # (P1, about 65 W idle each, against 15 W in P8), while the Max-Q idles in P5.
   custom.nvidiaSmi = {
     "00000000:11:00.0" = {
       power-limit = 450;
