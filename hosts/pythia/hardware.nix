@@ -11,11 +11,16 @@
     "sd_mod"
   ];
 
-  # Passthrough DMA for the RTX PRO 6000's tensor-parallel peer-to-peer
-  # transfers, which CUDA does not support under a translating IOMMU on bare
-  # metal, risking silent memory corruption.
-  # https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html#linux-bare-metal-iommu-and-pcie-peer-to-peer
-  boot.kernelParams = [ "iommu=pt" ];
+  boot.kernelParams = [
+    # Passthrough DMA for the RTX PRO 6000's tensor-parallel peer-to-peer
+    # transfers, which CUDA does not support under a translating IOMMU on bare
+    # metal, risking silent memory corruption.
+    # https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html#linux-bare-metal-iommu-and-pcie-peer-to-peer
+    "iommu=pt"
+    # Disables ASPM on every PCIe link, against the GPUs dropping off the bus
+    # (Xid 79). `pcie_aspm=off` would keep the firmware's ASPM setup instead.
+    "pcie_aspm.policy=performance"
+  ];
 
   hardware.enableAllFirmware = true;
   hardware.cpu.amd.updateMicrocode = true;
