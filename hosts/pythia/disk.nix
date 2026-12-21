@@ -121,8 +121,6 @@ in
   boot.loader.efi.efiSysMountPoint = disks.a.esp;
   boot.loader.systemd-boot = {
     enable = true;
-    editor = false;
-    configurationLimit = 10;
     extraInstallCommands = ''
       if ${lib.getExe' pkgs.util-linuxMinimal "mountpoint"} -q ${disks.b.esp}; then
         ${lib.getExe pkgs.rsync} --recursive --times --modify-window=1 --delete \

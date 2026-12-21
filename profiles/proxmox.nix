@@ -29,8 +29,5 @@
     cloudInit.enable = false;
   };
 
-  boot.loader.systemd-boot = {
-    enable = true;
-    configurationLimit = lib.mkDefault 10;
-  };
+  boot.loader.systemd-boot.enable = true;
 }
