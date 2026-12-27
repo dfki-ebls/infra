@@ -368,11 +368,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797176697,
-        "narHash": "sha256-UeiFCOpSIBIo9/761YL2+TipgGySOqK/57ldpUAHwbQ=",
+        "lastModified": 1798326397,
+        "narHash": "sha256-kk4y09LOuZFPVdDFBduYpHA8D+lvoLfUr3/eCBcHGcM=",
         "owner": "mirkolenz",
         "repo": "llmhop",
-        "rev": "656c4f93c5f0c861834a4033963189879b86a3b8",
+        "rev": "b1873e948a359730a4b893ff1ae89de44075b6c0",
         "type": "github"
       },
       "original": {
