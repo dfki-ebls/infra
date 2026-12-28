@@ -7,17 +7,19 @@ dependencies = [
   "flashinfer-cubin==0.7.6.post1",
   "flashinfer-jit-cache==0.7.6.post1",
   "flashinfer-jit-cache-sm120f==0.7.6.post1+cu130",
-  "flashinfer-python==0.7.6.post1",
   # Listed so their source applies, vLLM pins the versions.
   "torch",
   "torchaudio",
   "torchvision",
-  "vllm==0.35.0",
+  "vllm==0.36.0",
 ]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 exclude-newer = "12 hours"
+# Fixes wrong GEMM results on Blackwell under concurrent load, torch pins an affected version.
+# https://github.com/vllm-project/vllm/pull/73986
+override-dependencies = ["nvidia-cublas==13.8.2.12"]
 preview-features = ["index-exclude-newer"]
 
 # The shim only needs our pinned Blackwell provider.
