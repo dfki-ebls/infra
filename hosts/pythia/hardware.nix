@@ -22,7 +22,7 @@
     "pcie_aspm.policy=performance"
   ];
 
-  hardware.enableAllFirmware = true;
+  hardware.enableRedistributableFirmware = true;
   hardware.cpu.amd.updateMicrocode = true;
 
   # Logs corrected and uncorrected ECC memory errors.
