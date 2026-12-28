@@ -90,6 +90,11 @@ lib.mkIf config.custom.enableNvidia {
           "ws1"
         ];
         inherit watermark;
+        # Tuning `fp8_gemm` aborts the start, as FlashInfer compares opaque cuBLASLt
+        # bytes across ranks. Drop once vLLM pins a release with the fix (after 0.7.8).
+        # The list replaces vLLM's default, which skips only the MLA op.
+        # https://github.com/flashinfer-ai/flashinfer/issues/10337
+        environment.VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS = "trtllm_batch_decode_mla,fp8_gemm";
         # https://unsloth.ai/docs/models/qwen3.8
         # https://recipes.vllm.ai/Qwen/Qwen3.8-27B
         settings = {
